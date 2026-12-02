@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "Dunhand",
+  "version": "0.1.0",
+  "description": "Lets the Dunhand app on this Mac read and act in a background \"Dunhand\" tab group, with your approval.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxIWJYLkWFZm3l/pSuBIiJymuQ6EKpYNCB72aQpcBekchaCBoBC95Kp2hQc57FX7v3HNq1KCd+qZJSfP846jRZ9DbKVfiPDmZ7DlO5xfVBBdgo1m/vH8Xis0JkxG+7pDj1m/n2tPY8XJUE/JYVLKaonUPr4J9Q/z5F2Kg0UjzBPPvx0RUH3+DEvRMBTp9R9eC7czhMCpeVuvhq7TKzG1Vulsxo3sUGG0cRz/TjEJBaAnRsC13I8ygxZH5F71U6hciZndI7ouMyBAr6vlFbdJERy4effDteCf9K/GdWhK8o9VyndWr9jVzmqHY0QVraZJu9gVWGahQ3Dh9DfgkMAdmGQIDAQAB",
+  "permissions": [
+    "debugger",
+    "tabs",
+    "tabGroups",
+    "nativeMessaging",
+    "storage",
+    "alarms"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "minimum_chrome_version": "118"
+}

@@ -1,0 +1,10 @@
+{
+  "name": "dunhand",
+  "displayName": "Dunhand",
+  "version": "0.1.0",
+  "description": "Lets Claude use your own signed-in Chrome and run commands on your Mac, asking you first in a macOS dialog for anything that changes state. macOS and Google Chrome only; developer preview.",
+  "author": { "name": "Nouman Sadiq", "email": "info@noumansadiq.com", "url": "https://dunhand.com" },
+  "homepage": "https://dunhand.com",
+  "license": "MIT",
+  "keywords": ["chrome", "browser", "automation", "macos"]
+}

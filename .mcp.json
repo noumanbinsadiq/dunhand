@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "dunhand": {
+      "command": "${CLAUDE_PLUGIN_ROOT}/scripts/dunhand-mcp.sh",
+      "args": []
+    }
+  }
+}

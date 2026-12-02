@@ -1,0 +1,35 @@
+{
+  "manifest_version": "0.3",
+  "name": "dunhand",
+  "display_name": "Dunhand",
+  "version": "__VERSION__",
+  "description": "Lets Claude use your own signed-in Chrome and run commands on your Mac, asking you first in a macOS dialog.",
+  "long_description": "Dunhand is a local MCP server for macOS (developer preview, unsigned). It drives a background \"Dunhand\" tab group in your own Chrome through the Dunhand Chrome extension, and can run shell commands. Reading is free; clicking, typing, opening a new site or running a command asks you first in a native dialog (Allow once / Always allow / Deny). It never types into password or one-time-code fields, has a kill switch (`dunhand stop`), keeps a local activity log, and makes no network calls of its own. Run scripts/install.sh from the repository first so Chrome can reach it.",
+  "author": {
+    "name": "Nouman Sadiq",
+    "email": "info@noumansadiq.com"
+  },
+  "homepage": "https://dunhand.com",
+  "license": "MIT",
+  "keywords": ["chrome", "browser", "automation", "macos", "shell"],
+  "server": {
+    "type": "binary",
+    "entry_point": "server/dunhand",
+    "mcp_config": {
+      "command": "${__dirname}/server/dunhand",
+      "args": ["mcp"],
+      "env": {}
+    }
+  },
+  "tools": [
+    {"name": "browser_read", "description": "Read the Dunhand tab as compact element lines with refs"},
+    {"name": "browser_act", "description": "Click, type, select, navigate in the Dunhand tab (asks first)"},
+    {"name": "browser_tabs", "description": "List connected Chrome profiles and Dunhand tabs"},
+    {"name": "screenshot", "description": "Screenshot the Dunhand tab or the screen"},
+    {"name": "run_command", "description": "Run a shell command in a folder (asks first)"},
+    {"name": "activity_log", "description": "Show recent actions Dunhand took or refused"}
+  ],
+  "compatibility": {
+    "platforms": ["darwin"]
+  }
+}

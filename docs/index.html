@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dunhand | Let Claude do the job on your Mac. Free.</title>
+<meta name="description" content="Dunhand is a free Mac helper for Claude. Ask for a computer chore; it does it in a background tab and replies in one line. Asks before any change.">
+<link rel="canonical" href="https://dunhand.com/">
+<meta name="theme-color" content="#F6F2EA">
+<meta name="color-scheme" content="light">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dunhand">
+<meta property="og:url" content="https://dunhand.com/">
+<meta property="og:title" content="Dunhand: your AI, with hands">
+<meta property="og:description" content="Ask Claude for a computer job. Dunhand does it quietly in the background and hands back one line: done. Free, forever.">
+<meta property="og:image" content="https://dunhand.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Dunhand. Your AI gets a pair of hands. A reply slip reads: Done. 14 receipts saved to Taxes/2026.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Dunhand: your AI, with hands">
+<meta name="twitter:description" content="Ask Claude for a computer job. Dunhand does it quietly in the background and hands back one line: done. Free, forever.">
+<meta name="twitter:image" content="https://dunhand.com/og-image.png">
+
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+<link rel="preconnect" href="https://api.fontshare.com">
+<link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap">
+<link rel="stylesheet" href="styles.css">
+<script>document.documentElement.classList.add('js')</script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Dunhand",
+  "url": "https://dunhand.com/",
+  "description": "Dunhand is a free helper app for Mac that plugs into Claude Desktop. You ask Claude for a job on your computer; Dunhand does it in your own signed-in Chrome in a background tab, plus the terminal, files, screenshots and scheduled jobs, and returns one short line: done, or what went wrong. It asks before any change.",
+  "applicationCategory": "DeveloperApplication",
+  "applicationSubCategory": "UtilitiesApplication",
+  "operatingSystem": "macOS",
+  "isAccessibleForFree": true,
+  "license": "https://opensource.org/licenses/MIT",
+  "downloadUrl": "https://github.com/noumanbinsadiq/dunhand/releases/latest",
+  "codeRepository": "https://github.com/noumanbinsadiq/dunhand",
+  "image": "https://dunhand.com/og-image.png",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "author": { "@type": "Person", "name": "Nouman Sadiq", "url": "https://noumansadiq.com" }
+}
+</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="mk" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" style="fill:var(--mk-tile)"/><path d="M12.55 32.31 L32.78 52.54 L41.25 11.46 L31.55 11.46 L27.03 33.37 L19.26 25.60 Z" style="fill:var(--mk-tick)"/><rect x="42.45" y="42.34" width="9" height="9" style="fill:var(--mk-stop)"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v13M5.5 10.5 12 17l6.5-6.5M4 21h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.5 9.5 17.5 19.5 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" stroke-linejoin="miter"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15L19 12Z" fill="currentColor"/></symbol>
+    <symbol id="i-replay" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 3.5v4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"/></symbol>
+    <symbol id="i-gh" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.5a10.5 10.5 0 0 0-3.32 20.46c.53.1.72-.23.72-.5v-1.8c-2.92.63-3.54-1.4-3.54-1.4-.48-1.22-1.17-1.54-1.17-1.54-.95-.65.08-.64.08-.64 1.05.08 1.6 1.08 1.6 1.08.94 1.6 2.46 1.14 3.06.87.1-.68.37-1.14.66-1.4-2.33-.27-4.78-1.17-4.78-5.18 0-1.15.41-2.08 1.08-2.82-.1-.27-.47-1.34.1-2.78 0 0 .89-.28 2.9 1.07a10 10 0 0 1 5.28 0c2-1.35 2.89-1.07 2.89-1.07.58 1.44.21 2.51.1 2.78.68.74 1.08 1.67 1.08 2.82 0 4.02-2.45 4.9-4.79 5.16.38.33.71.97.71 1.96v2.9c0 .28.19.61.73.5A10.5 10.5 0 0 0 12 1.5Z"/></symbol>
+    <symbol id="wordmark" viewBox="0 0 803 142"><path style="fill:var(--fg)" d="M0 0L50 0C88.66 0 120 31.340 120 70C120 108.66 88.66 140 50 140L0 140ZM776 0L803 0L803 140L776 140L776 135.61C768.58 139.68 760.06 142 751 142C722.28 142 699 118.72 699 90C699 61.28 722.28 38 751 38C760.06 38 768.58 40.32 776 44.39ZM548 40L575 40L575 140L548 140L548 135.61C540.58 139.68 532.06 142 523 142C494.28 142 471 118.72 471 90C471 61.28 494.28 38 523 38C532.06 38 540.58 40.32 548 44.39ZM362 0L389 0L389 42.830C395.34 39.73 402.47 38 410 38C436.51 38 458 59.49 458 86L458 140L431 140L431 86C431 74.40 421.60 65 410 65C398.40 65 389 74.40 389 86L389 140L362 140ZM134 40L161 40L161 94C161 105.60 170.40 115 182 115C193.60 115 203 105.60 203 94L203 40L230 40L230 140L203 140L203 137.17C196.66 140.27 189.53 142 182 142C155.49 142 134 120.51 134 94ZM248 40L275 40L275 42.83C281.34 39.73 288.47 38 296 38C322.51 38 344 59.49 344 86L344 140L317 140L317 86C317 74.40 307.60 65 296 65C284.40 65 275 74.40 275 86L275 140L248 140ZM590 40L617 40L617 42.83C623.34 39.73 630.47 38 638 38C664.51 38 686 59.49 686 86L686 140L659 140L659 86C659 74.40 649.60 65 638 65C626.40 65 617 74.40 617 86L617 140L590 140ZM27 27L27 113L55 113L55 112.71C76.39 110.24 93 92.06 93 70C93 47.940 76.39 29.76 55 27.29L55 27ZM548 90C548 76.19 536.81 65 523 65C509.19 65 498 76.19 498 90C498 103.81 509.19 115 523 115C536.81 115 548 103.81 548 90ZM776 90C776 76.19 764.81 65 751 65C737.19 65 726 76.19 726 90C726 103.81 737.19 115 751 115C764.81 115 776 103.81 776 90Z"/></symbol>
+  </defs>
+</svg>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav">
+  <div class="container">
+    <a class="lockup" href="#top" aria-label="Dunhand, home">
+      <svg viewBox="0 0 1021 168" aria-hidden="true"><use href="#mk" x="0" y="0" width="168" height="168"/><use href="#wordmark" x="218" y="14" width="803" height="142"/></svg>
+    </a>
+    <nav class="nav-links" aria-label="Main">
+      <a class="link nav-gh" href="https://github.com/noumanbinsadiq/dunhand">GitHub</a>
+      <a class="btn btn-primary btn-sm" href="#install">Get it free</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <!-- 1. hero -->
+  <section class="hero" id="top" aria-labelledby="hero-title">
+    <div class="container hero-grid">
+      <div class="hero-text">
+        <div class="hero-head">
+          <h1 id="hero-title"><span>Ask your AI.</span> <span>Dunhand gets it done.</span></h1>
+          <p class="hero-lede">A free Mac helper for Claude. Works out of sight. Hands back one line.</p>
+        </div>
+        <div class="hero-foot">
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="https://github.com/noumanbinsadiq/dunhand/releases/latest"><svg aria-hidden="true"><use href="#i-down"/></svg>Get Dunhand for Mac, free</a>
+            <a class="link" href="#how">See how it works</a>
+          </div>
+          <p class="hero-note">Developer preview for Mac and Claude Desktop. Windows and ChatGPT are next.</p>
+        </div>
+      </div>
+
+      <figure class="stage hero-stage" data-hero data-state="done">
+        <figcaption class="vh">A short loop: you ask Claude to download this month’s invoices into one folder. Dunhand works in a background tab while you keep writing an email. One line comes back: Done. 14 invoices saved to Invoices/2026-11.</figcaption>
+        <div class="stage-live" aria-hidden="true">
+          <div class="sheet ask">
+            <div class="sheet-head">You, to Claude</div>
+            <div class="sheet-body ask-row">
+              <p class="ask-text"><span data-ask>Download this month’s invoices from my email into one folder.</span><span class="caret"></span></p>
+              <span class="send"><svg><use href="#i-up"/></svg></span>
+            </div>
+          </div>
+          <div class="pill">
+            <svg class="mark"><use href="#mk"/></svg>
+            <span class="pill-work">Working in a background tab</span><span class="pill-done">Finished in the background</span>
+            <span class="count"><span data-count>14</span> of 14</span>
+          </div>
+          <div class="sheet mail">
+            <div class="sheet-body">
+              <div class="mail-to"><span>To</span><span>Sam</span></div>
+              <p class="mail-text"><span data-mail>Hi Sam, the plan for Friday looks good. I’ll send the numbers tonight.</span><span class="caret"></span></p>
+            </div>
+          </div>
+          <div class="receipt">
+            <svg class="tick" viewBox="0 0 64 64"><rect class="t-tile" width="64" height="64" rx="14"/><path class="t-path" d="M15 29 L30 45 L37 11"/><rect class="t-stop" x="42.45" y="42.34" width="9" height="9"/></svg>
+            <p class="reply mono">Done. 14 invoices saved to Invoices/2026-11.</p>
+          </div>
+        </div>
+        <button class="stage-ctl" type="button" data-pause aria-pressed="false"><svg aria-hidden="true"><use href="#i-pause"/></svg><span>Pause</span></button>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 2. how -->
+  <section class="section" id="how" aria-labelledby="how-title">
+    <div class="container">
+      <div class="sec-head"><h2 id="how-title">Three steps. You only do the first.</h2></div>
+      <ol class="steps">
+        <li class="step">
+          <div class="step-fig" aria-hidden="true"><p class="bubble">Rename these 200 photos by the date they were taken.</p></div>
+          <h3>You ask.</h3>
+          <p>Type it to Claude like you’d ask a person.</p>
+        </li>
+        <li class="step">
+          <div class="step-fig" aria-hidden="true">
+            <div class="tabs" data-in>
+              <div class="tab tab-back"><svg class="mark"><use href="#mk"/></svg>Dunhand, in a tab you don’t see</div>
+              <div class="tab tab-front"><i></i><i></i><i></i></div>
+            </div>
+          </div>
+          <h3>Dunhand does it.</h3>
+          <p>In your own signed-in Chrome, in a background tab. Plus the terminal, files, screenshots and scheduled jobs.</p>
+        </li>
+        <li class="step">
+          <div class="step-fig" aria-hidden="true"><div class="slip"><svg class="mark"><use href="#mk"/></svg><span class="reply mono">Done. 200 renamed.</span></div></div>
+          <h3>You get one line.</h3>
+          <p>Done, or what went wrong.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 3. versus -->
+  <section class="section" id="versus" aria-labelledby="vs-title">
+    <div class="container">
+      <div class="sec-head"><h2 id="vs-title">Watching your screen vs. having hands.</h2></div>
+      <p class="sec-lede">Same job on both sides: fill a sign-up form for each person in a spreadsheet.</p>
+      <div class="vs" data-vs>
+        <div class="vs-col is-them">
+          <h3>Screen-watching AI</h3>
+          <div class="screen" aria-hidden="true">
+            <span class="shot-count">Screenshot <span data-shots>24</span></span>
+            <span class="screen-row r1"></span><span class="screen-row r2"></span><span class="screen-row r3"></span>
+            <svg class="cursor" viewBox="0 0 24 24"><path d="M4 2.5v17l4.6-4.4 3.1 6.6 3-1.4-3.1-6.5H18Z"/></svg>
+            <span class="flash"></span>
+            <span class="banner">Please don’t touch your mouse.</span>
+          </div>
+          <div class="usage"><div class="usage-label"><span>Usage left</span><span>illustration</span></div><div class="usage-track"><div class="usage-fill"></div></div></div>
+          <ul class="vs-list">
+            <li><svg aria-hidden="true"><use href="#i-x"/></svg>Takes over your mouse and keyboard.</li>
+            <li><svg aria-hidden="true"><use href="#i-x"/></svg>Takes a screenshot at every step.</li>
+            <li><svg aria-hidden="true"><use href="#i-x"/></svg>You stop and wait.</li>
+          </ul>
+        </div>
+        <div class="vs-col is-us">
+          <h3>Dunhand</h3>
+          <div class="screen screen-us" aria-hidden="true">
+            <span class="pill-static"><svg class="mark"><use href="#mk"/></svg>Working in background</span>
+            <div class="mail-lines"><i></i><i></i><i></i></div>
+            <div class="slip"><svg class="mark"><use href="#mk"/></svg><span class="reply mono">Done. 12 forms filled. 1 skipped: row 8 has no email.</span></div>
+          </div>
+          <div class="usage"><div class="usage-label"><span>Usage left</span><span>illustration</span></div><div class="usage-track"><div class="usage-fill"></div></div></div>
+          <ul class="vs-list">
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>Works in a background tab.</li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>No screenshot of every step.</li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>You keep working.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="vs-foot">
+        <p>Anthropic’s own docs say each computer-use screenshot costs roughly 1,000 to 1,800 input tokens. Dunhand doesn’t need one per step.</p>
+        <button class="replay" type="button" data-replay><svg aria-hidden="true"><use href="#i-replay"/></svg>Replay</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. examples -->
+  <section class="section" id="examples" aria-labelledby="ex-title">
+    <div class="container">
+      <div class="sec-head"><h2 id="ex-title">Things people hand it.</h2></div>
+      <p class="sec-lede js-only">Tap one to see the line that comes back.</p>
+      <div class="jobs-wrap">
+        <div class="jobs-group">
+          <h3>For everyone</h3>
+          <ul class="jobs">
+            <li><button class="job" type="button" aria-pressed="false"><span class="job-ask">“Download all my invoices from my email this month into one folder.”</span><span class="job-reply"><span class="r"><svg class="mark" aria-hidden="true"><use href="#mk"/></svg>Done. 14 invoices saved.</span></span></button></li>
+            <li><button class="job" type="button" aria-pressed="false"><span class="job-ask">“Fill this form from that spreadsheet, one row at a time.”</span><span class="job-reply"><span class="job-hint">Asks first, then:</span><span class="r"><svg class="mark" aria-hidden="true"><use href="#mk"/></svg>Done. 12 filled, 1 skipped.</span></span></button></li>
+            <li><button class="job" type="button" aria-pressed="false"><span class="job-ask">“Rename these 200 photos by the date they were taken.”</span><span class="job-reply"><span class="job-hint">Asks first, then:</span><span class="r"><svg class="mark" aria-hidden="true"><use href="#mk"/></svg>Done. 200 renamed.</span></span></button></li>
+            <li><button class="job" type="button" aria-pressed="false"><span class="job-ask">“Find every PDF about my lease and put them in one folder.”</span><span class="job-reply"><span class="r"><svg class="mark" aria-hidden="true"><use href="#mk"/></svg>Done. 6 files moved to Lease/.</span></span></button></li>
+            <li><button class="job" type="button" aria-pressed="false"><span class="job-ask">“Take screenshots of my pricing page and three competitors’ pages.”</span><span class="job-reply"><span class="r"><svg class="mark" aria-hidden="true"><use href="#mk"/></svg>Done. 4 screenshots in Pricing-check/.</span></span></button></li>
+            <li><button class="job" type="button" aria-pressed="false"><span class="job-ask">“Check my website is up every morning at 8 and tell me if it isn’t.”</span><span class="job-reply"><span class="r"><svg class="mark" aria-hidden="true"><use href="#mk"/></svg>Scheduled. Daily 8:00.</span></span></button></li>
+          </ul>
+        </div>
+        <div class="jobs-group">
+          <h3>For developers</h3>
+          <ul class="jobs">
+            <li><button class="job" type="button" aria-pressed="false"><span class="job-ask">“Run the tests. If they pass, push the branch.”</span><span class="job-reply"><span class="job-hint">Asks before push, then:</span><span class="r"><svg class="mark" aria-hidden="true"><use href="#mk"/></svg>Done. 48 passed, pushed.</span></span></button></li>
+            <li><button class="job" type="button" aria-pressed="false"><span class="job-ask">“Read last night’s server logs and give me the top three errors.”</span><span class="job-reply"><span class="r"><svg class="mark" aria-hidden="true"><use href="#mk"/></svg>Done. Top 3 below.</span></span></button></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. safety -->
+  <section class="section" id="safety" aria-labelledby="safe-title">
+    <div class="container">
+      <div class="sec-head"><h2 id="safe-title">A free hand. It still asks first.</h2></div>
+      <div class="safe">
+        <div class="safe-item">
+          <div class="safe-fig" aria-hidden="true">
+            <div class="allow"><span class="chip-ask">Asks first</span><span class="allow-q">This deletes 3 files. Go ahead?</span><span class="allow-btns"><span class="fake-btn is-primary">Go ahead</span><span class="fake-btn">Not now</span></span></div>
+          </div>
+          <h3>Looking is free. Changing asks first.</h3>
+          <p>It reads on its own. Before it sends, deletes, buys, submits or changes anything, it asks you.</p>
+        </div>
+        <div class="safe-item">
+          <div class="safe-fig" aria-hidden="true">
+            <div class="stopper"><span class="stop-btn"><span><i></i>Stop</span></span><span class="mono">Stopped. 84 of 200 renamed. Nothing else touched.</span></div>
+          </div>
+          <h3>Stop means stop.</h3>
+          <p>One Stop button ends the job.</p>
+        </div>
+        <div class="safe-item">
+          <div class="safe-fig" aria-hidden="true">
+            <ol class="log">
+              <li><time>09:14:02</time><span>opened the inbox, read only</span></li>
+              <li><time>09:14:05</time><span>found 14 invoices</span></li>
+              <li class="is-ask"><time>09:14:06</time><span>asked: save 14 files?</span></li>
+              <li><time>09:14:11</time><span>saved to Invoices/2026-11</span></li>
+            </ol>
+          </div>
+          <h3>Everything is written down.</h3>
+          <p>The activity log shows each thing it did, in order.</p>
+        </div>
+        <div class="safe-item">
+          <div class="safe-fig" aria-hidden="true">
+            <div class="local">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M3.5 5.5h17v11h-17zM1.5 19.5h21"/><path d="M9.5 11h5v3.5h-5zM10.5 11V9.6a1.5 1.5 0 0 1 3 0V11"/></svg>
+              <span class="mono">Nothing leaves your computer.</span>
+            </div>
+          </div>
+          <h3>It runs on your Mac. We collect nothing.</h3>
+          <p>Your files and your Chrome stay on your computer. Your AI app sees what the job needs, under that app’s own terms.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. free -->
+  <section class="free" id="free" aria-labelledby="free-title">
+    <div class="container free-grid">
+      <div class="hands" aria-hidden="true">
+        <svg class="hand-main" viewBox="8 8 48 48"><path class="t-path" d="M12.55 32.31 L32.78 52.54 L41.25 11.46 L31.55 11.46 L27.03 33.37 L19.26 25.60 Z"/><rect class="t-stop" x="42.45" y="42.34" width="9" height="9"/></svg>
+        <svg class="hand-ghost g1" viewBox="8 8 48 48"><path d="M12.55 32.31 L32.78 52.54 L41.25 11.46 L31.55 11.46 L27.03 33.37 L19.26 25.60 Z"/><rect x="42.45" y="42.34" width="9" height="9"/></svg>
+        <svg class="hand-ghost g2" viewBox="8 8 48 48"><path d="M12.55 32.31 L32.78 52.54 L41.25 11.46 L31.55 11.46 L27.03 33.37 L19.26 25.60 Z"/><rect x="42.45" y="42.34" width="9" height="9"/></svg>
+        <span class="tag">free, forever</span>
+      </div>
+      <div>
+        <div class="sec-head"><h2 id="free-title">Your first hand is free. Forever.</h2></div>
+        <p class="sec-lede">The whole core is free, now and later. No account. No data collected. No trial clock.</p>
+        <div class="tiers">
+          <div class="tier is-now"><h3>Free Hand</h3><p>Forever. Everything on this page.</p></div>
+          <div class="tier is-later"><h3>More hands</h3><p>Coming later: ready-made jobs, helpers that keep watch, team features. Added on top. The free hand never shrinks.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. install -->
+  <section class="section" id="install" aria-labelledby="inst-title">
+    <div class="container">
+      <div class="sec-head"><h2 id="inst-title">Install in three steps.</h2></div>
+      <ol class="install-steps">
+        <li class="inst">
+          <div><span class="inst-n" aria-hidden="true">1</span><h3>Download Dunhand for Mac.</h3></div>
+          <div class="inst-fig" aria-hidden="true">
+            <div class="file"><svg class="mark"><use href="#mk"/></svg><span class="mono">Dunhand for Mac</span><svg class="dl"><use href="#i-down"/></svg></div>
+            <span class="small">From the GitHub releases page.</span>
+          </div>
+        </li>
+        <li class="inst">
+          <div><span class="inst-n" aria-hidden="true">2</span><h3>Open it and connect it to Claude Desktop.</h3></div>
+          <div class="inst-fig" aria-hidden="true">
+            <div class="toggle-row"><span>Claude Desktop</span><span class="toggle"></span></div>
+            <span class="small">One switch. No passwords to enter.</span>
+          </div>
+        </li>
+        <li class="inst">
+          <div><span class="inst-n" aria-hidden="true">3</span><h3>Ask Claude for a job.</h3></div>
+          <div class="inst-fig">
+            <p class="bubble">Try: “Put everything on my Desktop older than 30 days into a folder called Old.”</p>
+            <div class="ask-line" aria-hidden="true"><span class="chip-ask">Asks first</span><span class="mono">This moves files. Go ahead?</span></div>
+          </div>
+        </li>
+      </ol>
+      <div class="install-cta">
+        <a class="btn btn-primary" href="https://github.com/noumanbinsadiq/dunhand/releases/latest"><svg aria-hidden="true"><use href="#i-down"/></svg>Get Dunhand for Mac, free</a>
+        <a class="btn btn-ghost" href="https://github.com/noumanbinsadiq/dunhand"><svg aria-hidden="true"><use href="#i-gh"/></svg>View on GitHub</a>
+      </div>
+      <div class="install-notes">
+        <p>Developer preview. Needs macOS and Claude Desktop.</p>
+        <p>Windows and ChatGPT: coming soon.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. faq -->
+  <section class="section" id="faq" aria-labelledby="faq-title">
+    <div class="container faq-grid">
+      <div class="sec-head"><h2 id="faq-title">Questions, answered plainly.</h2></div>
+      <div class="faq">
+        <details><summary>Is it really free?<svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Yes. The core is free forever. Paid extras will come later, on top. The free part won’t shrink.</p></details>
+        <details><summary>How is it different from Claude’s “computer use”?<svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Computer use drives your screen and looks at a screenshot at every step. Dunhand does the job directly in a background tab and the terminal, so your screen stays yours and it uses a fraction of the usage.</p></details>
+        <details><summary>Will it do something I didn’t want?<svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>It asks before anything that changes things. You can press Stop at any time, and the log shows every step.</p></details>
+        <details><summary>Does it see my passwords or collect my data?<svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Dunhand collects nothing. It works in the Chrome you are already signed into, on your Mac, so it doesn’t need your passwords. Your AI app sees what the job needs, under that app’s terms.</p></details>
+        <details><summary>Does it work on Windows or with ChatGPT?<svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Not yet. Today it’s a Mac developer preview for Claude Desktop. Windows and ChatGPT desktop are next.</p></details>
+        <details><summary>What does “developer preview” mean?<svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>It works, it’s early, and some jobs will trip. Tell us when it does, with an issue on <a class="link" href="https://github.com/noumanbinsadiq/dunhand/issues">GitHub</a>.</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="container">
+    <div class="foot-top">
+      <a class="lockup" href="#top" aria-label="Dunhand, back to top">
+        <svg viewBox="0 0 1021 168" aria-hidden="true"><use href="#mk" x="0" y="0" width="168" height="168"/><use href="#wordmark" x="218" y="14" width="803" height="142"/></svg>
+      </a>
+      <p class="foot-made">Made by <a class="link" href="https://noumansadiq.com">Nouman Sadiq</a>.</p>
+    </div>
+    <ul class="foot-links">
+      <li><a href="https://github.com/noumanbinsadiq/dunhand">GitHub</a></li>
+      <li><a href="https://github.com/noumanbinsadiq/dunhand/blob/main/LICENSE">MIT license</a></li>
+      <li><a href="#safety">Activity log and safety</a></li>
+      <li><a href="llms.txt">llms.txt</a></li>
+    </ul>
+    <div class="foot-quiet">
+      <p><strong>No tracking. No cookies.</strong> This site collects nothing, and neither does the app.</p>
+    </div>
+  </div>
+</footer>
+
+<div class="dock" data-dock>
+  <svg class="mark" aria-hidden="true"><use href="#mk"/></svg>
+  <span>Free for Mac. Developer preview.</span>
+  <a class="btn btn-primary" href="https://github.com/noumanbinsadiq/dunhand/releases/latest" tabindex="-1">Get it free</a>
+</div>
+
+<script src="app.js" defer></script>
+</body>
+</html>

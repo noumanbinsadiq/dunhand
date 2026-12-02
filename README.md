@@ -1,16 +1,40 @@
 # Dunhand
 
-> Developer preview. Final wording to come.
+**Ask your AI. Dunhand gets it done.**
 
-Dunhand lets Claude use **your own Chrome** — the profiles you are already signed in to — and run commands on
-**your Mac**, while you stay in charge. Claude can read pages freely. Before it clicks, types, opens a new site or
-runs a command, Dunhand shows a native macOS dialog with the exact action in plain words:
-**Allow once**, **Always allow on this site / for this folder**, or **Deny**. Requests too long to show in full are
-refused rather than cut short.
+Dunhand is a free helper app for your Mac that plugs into Claude Desktop. You tell Claude what you want done on your computer. Dunhand does the whole job on your machine — in your own signed-in Chrome in a background tab, plus the terminal, files, screenshots and scheduled jobs — and hands back one short line: done, or what went wrong. It never takes over your screen, so you keep working. And because it doesn't take a screenshot at every step the way screen-driving "computer use" does, it uses a fraction of the usage.
 
-macOS only · Google Chrome only · unsigned developer preview · MIT licensed.
+> **Developer preview.** Mac only, Claude Desktop only. It works, it's early, and some jobs will trip. Please open an issue when one does. Windows and ChatGPT desktop are next.
 
-## What it does
+## Install
+
+Dunhand needs a Mac and Google Chrome. Pick one route.
+
+### Route A: the easy way (no coding)
+
+1. Download **`Dunhand-0.1.0-mac.zip`** from the [latest release](https://github.com/noumanbinsadiq/dunhand/releases/latest) and double-click it to unzip.
+2. Open the unzipped `Dunhand-0.1.0` folder. **Right-click "Install Dunhand.command" and choose Open**, then click Open again. (macOS warns you because this early preview isn't signed by Apple. Right-click, then Open is the way past it.) A Terminal window installs Dunhand and tells you when it's done; press Enter to close it.
+3. In Chrome, go to `chrome://extensions`, turn on **Developer mode** (top right), click **Load unpacked** and choose the `extension` folder from the same download. The extension id should read `ihphajbkolhigclhmamkeefkdmkhbleb`. Do this in each Chrome profile you want Dunhand to use.
+4. Double-click **`dunhand.mcpb`**, then press **Install** in Claude Desktop.
+5. Try it. Ask Claude: *"Use Dunhand to open https://example.com and list the links."* Approve the box that appears.
+
+### Route B: from source
+
+You need Go 1.24 or newer. Node is optional (it only validates the `.mcpb` bundle).
+
+```sh
+git clone https://github.com/noumanbinsadiq/dunhand.git && cd dunhand
+./scripts/build.sh      # builds dist/dunhand and dist/dunhand.mcpb
+./scripts/install.sh    # installs ~/.dunhand/bin/dunhand and Chrome's native-messaging host file
+```
+
+Then do steps 3 to 5 above, using `dist/dunhand.mcpb`. For Claude Code or Cowork, add this repository as a plugin instead (it has `.claude-plugin/plugin.json` and `.mcp.json`).
+
+### Uninstall
+
+Double-click **"Uninstall Dunhand.command"** (or run `./scripts/uninstall.sh`; add `--all` to also delete settings and the activity log). Then remove the Dunhand extension in `chrome://extensions` and the Dunhand extension in Claude Desktop.
+
+## What it can do
 
 | Tool | What it does | Asks you first? |
 |---|---|---|
@@ -24,26 +48,23 @@ macOS only · Google Chrome only · unsigned developer preview · MIT licensed.
 Dunhand works only in tabs inside a collapsed **Dunhand** tab group that opens in the background; it never
 touches your other tabs and never takes focus.
 
-## Install
+Dunhand works only in tabs inside a collapsed **Dunhand** tab group that opens in the background; it never touches your other tabs and never takes focus.
 
-You need macOS, Google Chrome, and either Go 1.24+ (to build from source) or a release build.
+## What you can ask
 
-1. Get the code and install the app and Chrome connection:
-   ```sh
-   git clone <this repository> dunhand && cd dunhand
-   ./scripts/build.sh      # builds dist/dunhand and dist/dunhand.mcpb (needs Go; Node optional)
-   ./scripts/install.sh    # installs ~/.dunhand/bin/dunhand and Chrome's native-messaging host file
-   ```
-2. **Chrome:** open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**, and choose the
-   `extension` folder. The extension id must be `ihphajbkolhigclhmamkeefkdmkhbleb`. Repeat in each Chrome profile
-   you want Dunhand to use.
-3. **Claude Desktop:** double-click `dist/dunhand.mcpb` and click **Install**.
-   **Claude Code / Cowork:** add this repository as a plugin (it has `.claude-plugin/plugin.json` and `.mcp.json`;
-   the plugin starts the binary that `install.sh` put in `~/.dunhand/bin`).
-4. **Test:** ask Claude *"Use Dunhand to open https://example.com and list the links on the page."* Approve the dialog.
+- "Download all my invoices from my email this month into one folder."
+- "Fill this form from that spreadsheet, one row at a time."
+- "Check my website is up every morning at 8 and tell me if it isn't."
+- "Run the tests. If they pass, push the branch."
 
-To remove it: `./scripts/uninstall.sh` (add `--all` to also delete settings and the activity log), then remove the
-extension from Chrome and from Claude.
+## Safety model
+
+- **Reading is free.** Dunhand can look, list, open and read without asking.
+- **Changing asks first.** Before it sends, submits, deletes, moves, buys or otherwise changes anything, it asks you.
+- **Stop button.** Ends the current job.
+- **Activity log.** Every step, in order, on your Mac.
+- **No data collected, ever.** Dunhand sends nothing to us. Your AI app sees what each job needs, under that app's own terms.
+- **Runs locally.** It uses the Chrome you're already signed into; it doesn't need your passwords.
 
 ## Stay in control
 
@@ -54,15 +75,21 @@ extension from Chrome and from Claude.
 
 Settings, allowances and the activity log live in `~/Library/Application Support/Dunhand/` (readable only by you).
 
-## Data
+See [SECURITY.md](SECURITY.md) for the threat model, known limits and how to report a problem.
 
-Dunhand makes **no network calls of its own** and has no telemetry. Page content, screenshots and command output
-go only to the Claude app that called the tool, as the tool's result. Everything else stays on your Mac.
+## Free, no strings
 
-## Security
-
-See [SECURITY.md](SECURITY.md) for the threat model, the known limits and how to report a problem.
+The core is free forever. Paid extras (ready-made jobs, helpers, team features) may come later, on top. The free core won't shrink.
 
 ## License
 
-MIT © 2026 Nouman Sadiq. See [LICENSE](LICENSE).
+MIT. Provided as-is, with no warranty of any kind. See `LICENSE`.
+
+## Links
+
+- Code and releases: https://github.com/noumanbinsadiq/dunhand
+- Website: https://dunhand.com
+
+## Made by
+
+Made by [Nouman Sadiq](https://noumansadiq.com).

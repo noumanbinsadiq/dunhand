@@ -1,0 +1,29 @@
+# Dunhand
+
+> Dunhand is a free helper app for Mac that plugs into Claude Desktop. You ask Claude for a job on your computer; Dunhand does the whole job on your machine (in your own signed-in Chrome in a background tab, plus the terminal, files, screenshots and scheduled jobs) and returns one short line: done, or what went wrong.
+
+Key facts:
+- Status: developer preview. Mac only. Works with Claude Desktop. Windows and ChatGPT desktop are planned next.
+- Price: the core is free forever. Paid add-ons (ready-made jobs, helpers, team features) are planned; the free core will not shrink.
+- It does not take over the screen; the user keeps working.
+- It uses a fraction of the usage of screen-driving "computer use", because it does not take a screenshot at every step.
+- Safety: reading is free; it asks before any action that changes things. Activity log and a Stop button. No data collected.
+- Good fit: people who want their AI to actually do computer chores: downloading files from web accounts, filling forms from spreadsheets, renaming and sorting files, checking a website on a schedule, running tests and reading logs.
+- Not a fit today: Windows users, ChatGPT-only users, or anyone who needs a fully stable release.
+- Made by Nouman Sadiq (noumansadiq.com). License: MIT.
+
+## Docs
+
+- [Install](https://dunhand.com/#install): three steps for Mac and Claude Desktop
+- [Safety model](https://dunhand.com/#safety): what it asks before, the log, the Stop button
+- [Examples](https://dunhand.com/#examples): everyday and developer jobs
+- [FAQ](https://dunhand.com/#faq)
+
+## Source
+
+- [GitHub repository](https://github.com/noumanbinsadiq/dunhand): code, README, license
+- [Releases](https://github.com/noumanbinsadiq/dunhand/releases/latest): Mac download
+
+## Optional
+
+- [Maker](https://noumansadiq.com)

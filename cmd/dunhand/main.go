@@ -54,6 +54,11 @@ func main() {
 	args := os.Args[1:]
 	// Chrome starts a native host with the caller's origin as the first argument.
 	if len(args) > 0 && (args[0] == "--native-host" || strings.HasPrefix(args[0], "chrome-extension://")) {
+		// Chrome passes the calling extension's origin; only the Dunhand extension may use the host.
+		if args[0] != "--native-host" && args[0] != "chrome-extension://"+ExtensionID+"/" {
+			fmt.Fprintln(os.Stderr, "dunhand host: refusing caller", args[0])
+			os.Exit(1)
+		}
 		if err := bridge.RunHost(filepath.Join(supportDir(), "hand.sock"), os.Stdin, os.Stdout); err != nil {
 			fmt.Fprintln(os.Stderr, "dunhand host:", err)
 			os.Exit(1)
@@ -92,10 +97,13 @@ func main() {
 		for f := range al.Folders {
 			fmt.Println("  folder ", f)
 		}
+		if al.Screen != "" {
+			fmt.Println("  whole-screen captures always allowed (since " + al.Screen + ")")
+		}
 	case "forget":
 		check(eng.Forget())
 		eng.Record(policy.Entry{Tool: "cli", Action: "all allowances removed", Decision: "allowed"})
-		fmt.Println("All site and folder allowances removed.")
+		fmt.Println("All site, folder and screen-capture allowances removed.")
 	case "version", "--version":
 		fmt.Println("dunhand", Version)
 	default:

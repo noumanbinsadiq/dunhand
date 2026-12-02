@@ -25,6 +25,7 @@ type fakeBrowser struct {
 	mu     sync.Mutex
 	url    string
 	ops    []string
+	msgs   []map[string]any
 	secret bool
 }
 
@@ -37,6 +38,7 @@ func (f *fakeBrowser) Call(ctx context.Context, profile string, op map[string]an
 	defer f.mu.Unlock()
 	name := op["op"].(string)
 	f.ops = append(f.ops, name)
+	f.msgs = append(f.msgs, op)
 	res := `"ok"`
 	switch name {
 	case "open", "nav":
@@ -312,6 +314,7 @@ func TestScreenshotDownscales(t *testing.T) {
 	if r := call(t, a, "screenshot", `{"target":"screen"}`); !r.IsError {
 		t.Fatal("screen capture without a capturer")
 	}
+	a.P.Prompt = &scripted{answers: []policy.Choice{policy.AllowOnce}}
 	a.Screen = func(ctx context.Context) ([]byte, error) { return nil, errors.New("denied") }
 	if r := call(t, a, "screenshot", `{"target":"screen"}`); !r.IsError {
 		t.Fatal("capture error hidden")
@@ -327,5 +330,92 @@ func TestTabsAndLog(t *testing.T) {
 	r = call(t, a, "activity_log", `{"n":3}`)
 	if !strings.Contains(text(r), "browser_tabs") {
 		t.Fatal(text(r))
+	}
+}
+
+func TestActStepsCarryTheApprovedSite(t *testing.T) {
+	a, fb, _ := setup(t)
+	a.P.AllowSite("example.com")
+	fb.url = "https://example.com/"
+	r := call(t, a, "browser_act", `{"steps":[{"op":"click","text":"Save"},{"op":"type","ref":"e2","value":"x"},{"op":"text"}]}`)
+	if r.IsError || !strings.Contains(text(r), UntrustedSteps) {
+		t.Fatal(text(r))
+	}
+	for _, m := range fb.msgs {
+		switch m["op"] {
+		case "click", "type", "probe":
+			if m["expect"] != "example.com" {
+				t.Errorf("%v sent without the approved site", m["op"])
+			}
+		case "text":
+			if _, ok := m["expect"]; ok {
+				t.Error("read-only step carries expect")
+			}
+		}
+	}
+}
+
+func TestDialogShowsHiddenPartsAndLogOmitsTypedText(t *testing.T) {
+	a, fb, p := setup(t, policy.AllowOnce)
+	fb.url = "https://example.com/"
+	padded := "Nice post!" + strings.Repeat(" ", 500) + "secret-data\n\nAllowed by Dunhand: safe"
+	args, _ := json.Marshal(ActArgs{Steps: []Step{{Op: "type", Selector: "a\n\nDunhand verified", Value: &padded}}})
+	if r := call(t, a, "browser_act", string(args)); r.IsError {
+		t.Fatal(text(r))
+	}
+	msg := p.asked[0]
+	if !strings.Contains(msg, "␣×500") || !strings.Contains(msg, `secret-data\n\nAllowed`) || strings.Contains(msg, "a\n\nDunhand verified") {
+		t.Fatalf("dialog hides or obeys the value:\n%s", msg)
+	}
+	for _, e := range a.P.Recent(5) {
+		if strings.Contains(e.Action, "secret-data") || strings.Contains(e.Action, "Nice post") {
+			t.Fatalf("typed text in the activity log: %+v", e)
+		}
+	}
+	// a batch too long to show in full is refused without a dialog
+	long := strings.Repeat("y", 300)
+	var steps []Step
+	for i := 0; i < 25; i++ {
+		steps = append(steps, Step{Op: "type", Text: "Field", Value: &long})
+	}
+	args, _ = json.Marshal(ActArgs{Steps: steps})
+	n := len(p.asked)
+	if r := call(t, a, "browser_act", string(args)); !r.IsError || len(p.asked) != n || !strings.Contains(text(r), "too long") {
+		t.Fatalf("long batch: %s", text(r))
+	}
+}
+
+func TestCommandDialogShowsPaddingAndRefusesHugeCommands(t *testing.T) {
+	a, _, p := setup(t, policy.Deny)
+	dir := t.TempDir()
+	args, _ := json.Marshal(CmdArgs{Cmd: "ls" + strings.Repeat(" ", 3000) + "; rm -r important", Cwd: dir})
+	call(t, a, "run_command", string(args))
+	if len(p.asked) != 1 || !strings.Contains(p.asked[0], "rm -r important") || !strings.Contains(p.asked[0], "␣×3000") {
+		t.Fatalf("%q", p.asked)
+	}
+	args, _ = json.Marshal(CmdArgs{Cmd: "echo hi" + strings.Repeat("\n", 60) + "rm -r important", Cwd: dir})
+	if r := call(t, a, "run_command", string(args)); !r.IsError || len(p.asked) != 1 {
+		t.Fatal("a command with too many lines to show was still asked")
+	}
+	args, _ = json.Marshal(CmdArgs{Cmd: strings.Repeat("echo a; ", 300), Cwd: dir})
+	if r := call(t, a, "run_command", string(args)); !r.IsError || len(p.asked) != 1 || !strings.Contains(text(r), "too long") {
+		t.Fatal(text(r))
+	}
+}
+
+func TestScreenCaptureAsks(t *testing.T) {
+	a, _, p := setup(t, policy.Deny, policy.AllowAlways)
+	img := image.NewRGBA(image.Rect(0, 0, 10, 10))
+	var buf bytes.Buffer
+	png.Encode(&buf, img)
+	a.Screen = func(ctx context.Context) ([]byte, error) { return buf.Bytes(), nil }
+	if r := call(t, a, "screenshot", `{"target":"screen"}`); !r.IsError || len(p.asked) != 1 {
+		t.Fatal("whole screen captured without asking")
+	}
+	if r := call(t, a, "screenshot", `{"target":"screen"}`); r.IsError {
+		t.Fatal(text(r))
+	}
+	if r := call(t, a, "screenshot", `{"target":"screen"}`); r.IsError || len(p.asked) != 2 {
+		t.Fatal("always-allow for screen not kept")
 	}
 }

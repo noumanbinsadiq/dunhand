@@ -21,8 +21,13 @@ const Script = `on run argv
 	set b1 to item 3 of argv
 	set b2 to item 4 of argv
 	activate
+	if b2 is "" then
+		set theButtons to {"Deny", b1}
+	else
+		set theButtons to {"Deny", b2, b1}
+	end if
 	try
-		set r to display dialog theMsg with title theTitle buttons {"Deny", b2, b1} default button "Deny" cancel button "Deny" with icon caution giving up after 60
+		set r to display dialog theMsg with title theTitle buttons theButtons default button "Deny" cancel button "Deny" with icon caution giving up after 60
 	on error
 		return "Deny"
 	end try
@@ -51,12 +56,14 @@ func (Dialog) Ask(ctx context.Context, title, message, always string) policy.Cho
 	return Parse(string(out), always)
 }
 
-// Parse maps osascript's output to a Choice. Anything unexpected is Deny.
+// Parse maps osascript's output to a Choice. Anything unexpected is Deny. An empty always label means
+// the dialog had no "always" button.
 func Parse(out, always string) policy.Choice {
-	switch strings.TrimSpace(out) {
-	case allowOnce:
+	o := strings.TrimSpace(out)
+	switch {
+	case o == allowOnce:
 		return policy.AllowOnce
-	case always:
+	case always != "" && o == always:
 		return policy.AllowAlways
 	}
 	return policy.Deny

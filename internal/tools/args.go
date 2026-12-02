@@ -189,17 +189,23 @@ func (a *ActArgs) Validate() error {
 	return checkLen("profile", a.Profile, 80)
 }
 
-// Describe says what a step does, in plain words, for dialogs and the log.
-func Describe(s Step) string {
+// Describe says what a step does, in plain words, for the approval dialog. Every value from the model is
+// quoted with invisible characters escaped, and anything too long to show is counted, never silently cut.
+func Describe(s Step) string { return describe(s, true) }
+
+// LogDescribe is Describe for the activity log: it never writes the text that was typed, only its length.
+func LogDescribe(s Step) string { return describe(s, false) }
+
+func describe(s Step, showValue bool) string {
 	tgt := s.Ref
 	if s.Text != "" {
-		tgt = fmt.Sprintf("%q", s.Text)
+		tgt = policy.Show(s.Text, 80)
 	} else if s.Selector != "" {
-		tgt = "element " + s.Selector
+		tgt = "element " + policy.Show(s.Selector, 120)
 	}
 	switch s.Op {
 	case "open", "nav":
-		return "open " + s.URL
+		return "open " + policy.Show(s.URL, 300)
 	case "back":
 		return "go back one page"
 	case "click":
@@ -207,13 +213,17 @@ func Describe(s Step) string {
 	case "type":
 		v := ""
 		if s.Value != nil {
-			v = policy.Clip(*s.Value, 80)
+			v = *s.Value
+		}
+		shown := policy.Show(v, 300)
+		if !showValue {
+			shown = fmt.Sprintf("%d characters", len([]rune(v)))
 		}
 		where := "the focused field"
 		if tgt != "" {
 			where = tgt
 		}
-		x := fmt.Sprintf("type %q into %s", v, where)
+		x := fmt.Sprintf("type %s into %s", shown, where)
 		if s.Clear {
 			x = "clear and " + x
 		}
@@ -222,7 +232,7 @@ func Describe(s Step) string {
 		}
 		return x
 	case "select":
-		return fmt.Sprintf("choose %q in %s", s.Option, tgt)
+		return fmt.Sprintf("choose %s in %s", policy.Show(s.Option, 80), tgt)
 	case "check":
 		if s.On != nil && !*s.On {
 			return "uncheck " + tgt
@@ -238,7 +248,7 @@ func Describe(s Step) string {
 		return "scroll " + firstOf(s.To, s.Dir, tgt, "down")
 	case "wait":
 		if s.URLHas != "" {
-			return "wait until the address contains " + s.URLHas
+			return "wait until the address contains " + policy.Show(s.URLHas, 80)
 		}
 		if s.Gone {
 			return "wait until " + tgt + " is gone"

@@ -6,6 +6,7 @@ package policy
 import (
 	"errors"
 	"fmt"
+	"net"
 	"net/url"
 	"regexp"
 	"strings"
@@ -44,7 +45,7 @@ type blockRule struct {
 // commandBlocks is a short, honest list of patterns that are refused outright. It is NOT complete:
 // a determined command can still do harm, which is why every command also needs the user's approval.
 var commandBlocks = []blockRule{
-	{regexp.MustCompile(`(^|[;&|(\s])sudo(\s|$)`), "uses sudo"},
+	{regexp.MustCompile(`(^|[;&|(\s/'"])sudo['"]?(\s|$)`), "uses sudo"},
 	{regexp.MustCompile(`(^|[;&|(\s])su(\s+-|\s+root|\s*$)`), "switches user"},
 	{regexp.MustCompile(`(^|[;&|(\s])doas(\s|$)`), "uses doas"},
 	{regexp.MustCompile(`\brm\s+(-[a-zA-Z]*\s+)*-[a-zA-Z]*[rR][a-zA-Z]*\s+(-[a-zA-Z]*\s+)*("|')?(/|~|\$HOME|\$\{HOME\}|/\*|~/\*|/Users|/System|/Library|/Applications)("|')?(/?\*?)?(\s|$|;|&|\|)`), "deletes a whole system or home folder"},
@@ -60,7 +61,7 @@ var commandBlocks = []blockRule{
 	{regexp.MustCompile(`\bspctl\s+--master-disable\b`), "turns off Gatekeeper"},
 	{regexp.MustCompile(`(security\s+(find|dump)-(generic|internet)-password|dump-keychain)`), "reads saved passwords"},
 	{regexp.MustCompile(`\bdunhand\b[^;&|]*\b(resume|forget)\b`), "changes Dunhand's own safety settings"},
-	{regexp.MustCompile(`(?i)Application(\\?\s|%20)?Support/Dunhand`), "touches Dunhand's own settings folder"},
+	{regexp.MustCompile(`(?i)Application(\\?\s|%20|['"]\s['"])?Support['"]?/+['"]?Dunhand`), "touches Dunhand's own settings folder"},
 }
 
 // CheckCommand returns an error wrapping ErrBlocked if cmd matches the hard block list.
@@ -88,7 +89,7 @@ func CheckKeyOnSecret(key string) error {
 }
 
 // ErrSecretField is returned for any type step that targets a password or one-time-code field.
-var ErrSecretField = fmt.Errorf("%w: that is a password or one-time-code field; you type those yourself", ErrBlocked)
+var ErrSecretField = fmt.Errorf("%w: that is a password or one-time-code field, or a field inside an embedded frame Dunhand cannot check; you type those yourself", ErrBlocked)
 
 // SiteOf validates a URL Dunhand may load and returns its site key (lowercase host without "www.").
 // Only http and https are allowed; about:blank returns site "".
@@ -111,7 +112,30 @@ func SiteOf(raw string) (string, error) {
 	if h == "" {
 		return "", errors.New("bad url: no host")
 	}
+	if err := plainHost(h); err != nil {
+		return "", err
+	}
 	return SiteKey(h), nil
+}
+
+// plainHost refuses host names that could show one site in the approval dialog and load another:
+// non-ASCII names (look-alike letters, invisible characters) and numbers Chrome would read as a
+// different IP address (0x7f.1, 2130706433, 010.0.0.1).
+func plainHost(h string) error {
+	if net.ParseIP(h) != nil {
+		return nil
+	}
+	for _, r := range h {
+		if !(r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9' || r == '-' || r == '.') {
+			return fmt.Errorf("%w: write the host name in plain ASCII (international names in their xn-- form)", ErrBlocked)
+		}
+	}
+	labels := strings.Split(strings.TrimSuffix(h, "."), ".")
+	last := strings.ToLower(labels[len(labels)-1])
+	if last != "" && (last[0] >= '0' && last[0] <= '9') {
+		return fmt.Errorf("%w: write IP addresses as four plain decimal numbers, like 192.168.1.10", ErrBlocked)
+	}
+	return nil
 }
 
 // SiteKey normalises a host name for allowances.

@@ -5,7 +5,8 @@
 Dunhand lets Claude use **your own Chrome** — the profiles you are already signed in to — and run commands on
 **your Mac**, while you stay in charge. Claude can read pages freely. Before it clicks, types, opens a new site or
 runs a command, Dunhand shows a native macOS dialog with the exact action in plain words:
-**Allow once**, **Always allow on this site / for this folder**, or **Deny**.
+**Allow once**, **Always allow on this site / for this folder**, or **Deny**. Requests too long to show in full are
+refused rather than cut short.
 
 macOS only · Google Chrome only · unsigned developer preview · MIT licensed.
 
@@ -16,7 +17,7 @@ macOS only · Google Chrome only · unsigned developer preview · MIT licensed.
 | `browser_read` | Lists a page's buttons, links and fields as short lines with refs (`e12 button "Save"`) | Only to open a site for the first time |
 | `browser_act` | Runs a batch of steps: open, nav, back, click, type, select, check, scroll, key, wait, text, load, sleep | Yes, for anything that changes a page or opens a new site |
 | `browser_tabs` | Lists connected Chrome profiles and the tabs in the "Dunhand" tab group | No |
-| `screenshot` | Screenshot of the Dunhand tab or the whole screen, downscaled | No |
+| `screenshot` | Screenshot of the Dunhand tab or the whole screen, downscaled | Only for the whole screen |
 | `run_command` | Runs a shell command (`/bin/zsh -lc`) in a folder, with a timeout and output cap | Yes |
 | `activity_log` | Shows the last actions Dunhand took or refused | No |
 
@@ -48,7 +49,7 @@ extension from Chrome and from Claude.
 
 - `~/.dunhand/bin/dunhand stop` — kill switch: cancels the running action and makes every tool refuse.
 - `~/.dunhand/bin/dunhand resume` — turn it back on.
-- `~/.dunhand/bin/dunhand status` — show allowed sites and folders.
+- `~/.dunhand/bin/dunhand status` — show allowed sites, folders and whether whole-screen captures are allowed.
 - `~/.dunhand/bin/dunhand forget` — remove every "Always allow".
 
 Settings, allowances and the activity log live in `~/Library/Application Support/Dunhand/` (readable only by you).

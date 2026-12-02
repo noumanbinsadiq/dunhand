@@ -23,3 +23,9 @@ func TestParse(t *testing.T) {
 		}
 	}
 }
+
+func TestParseWithoutAlwaysButton(t *testing.T) {
+	if Parse("", "") != policy.Deny || Parse("Allow once", "") != policy.AllowOnce {
+		t.Fatal("empty always label")
+	}
+}

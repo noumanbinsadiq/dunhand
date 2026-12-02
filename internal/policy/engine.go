@@ -91,8 +91,9 @@ func (e *Engine) Guard(parent context.Context) (context.Context, context.CancelF
 // ---------- allowances ----------
 
 type Allowances struct {
-	Sites   map[string]string `json:"sites"`   // site -> when allowed
-	Folders map[string]string `json:"folders"` // absolute, symlink-resolved folder -> when allowed
+	Sites   map[string]string `json:"sites"`            // site -> when allowed
+	Folders map[string]string `json:"folders"`          // absolute, symlink-resolved folder -> when allowed
+	Screen  string            `json:"screen,omitempty"` // when whole-screen captures were always allowed
 }
 
 func (e *Engine) load() Allowances {
@@ -156,6 +157,17 @@ func (e *Engine) AllowFolder(dir string) error {
 	return e.save(a)
 }
 
+// ScreenAllowed reports whether the user chose "Always allow screen captures".
+func (e *Engine) ScreenAllowed() bool { return e.Allowances().Screen != "" }
+
+func (e *Engine) allowScreen() error {
+	e.file.Lock()
+	defer e.file.Unlock()
+	a := e.load()
+	a.Screen = time.Now().Format(time.RFC3339)
+	return e.save(a)
+}
+
 // Forget removes every allowance.
 func (e *Engine) Forget() error {
 	e.file.Lock()
@@ -175,46 +187,96 @@ func ResolveDir(dir string) string {
 // ---------- approval ----------
 
 // AskSites asks once for a batch of browser actions on the given sites. On "Always", every listed
-// site is remembered. Returns false on deny, timeout or kill switch.
-func (e *Engine) AskSites(ctx context.Context, sites []string, plain string) bool {
+// site is remembered. Returns false on deny, timeout or kill switch, and ErrTooLong (without asking)
+// when the request cannot be shown in full.
+func (e *Engine) AskSites(ctx context.Context, sites []string, plain string) (bool, error) {
 	sort.Strings(sites)
 	always := "Always allow on " + clip(strings.Join(sites, ", "), 40)
 	if len(sites) > 1 {
 		always = fmt.Sprintf("Always allow on these %d sites", len(sites))
 	}
 	msg := "Claude wants Dunhand to do this in Chrome on " + strings.Join(sites, ", ") + ":\n\n" + plain
-	switch e.askOnce(ctx, "Dunhand — allow browser action?", msg, always) {
+	c, err := e.askOnce(ctx, "Dunhand — allow browser action?", msg, always)
+	switch c {
 	case AllowAlways:
 		for _, s := range sites {
 			e.AllowSite(s)
 		}
-		return true
+		return true, nil
 	case AllowOnce:
-		return true
+		return true, nil
 	}
-	return false
+	return false, err
 }
 
-// AskFolder asks before running a command in dir.
-func (e *Engine) AskFolder(ctx context.Context, dir, cmd string) bool {
-	msg := "Claude wants Dunhand to run this command in\n" + dir + "\n\n" + clip(cmd, 900)
-	switch e.askOnce(ctx, "Dunhand — allow command?", msg, "Allow for this folder") {
+// AskFolder asks before running a command in dir. "Allow for this folder" is not offered for the
+// whole disk, the home folder or its parents, or top-level system folders: those can only be allowed once.
+func (e *Engine) AskFolder(ctx context.Context, dir, cmd string) (bool, error) {
+	shown, err := ShowCommand(cmd)
+	if err != nil {
+		return false, err
+	}
+	always := "Allow for this folder"
+	if BroadFolder(dir) {
+		always = ""
+	}
+	msg := "Claude wants Dunhand to run this command in\n" + Show(dir, 300) + "\n\n" + shown +
+		"\n\n(The command runs as you and is not limited to this folder.)"
+	c, err := e.askOnce(ctx, "Dunhand — allow command?", msg, always)
+	switch c {
 	case AllowAlways:
 		e.AllowFolder(dir)
-		return true
+		return true, nil
 	case AllowOnce:
-		return true
+		return true, nil
 	}
-	return false
+	return false, err
 }
 
-func (e *Engine) askOnce(ctx context.Context, title, msg, always string) Choice {
+// AskScreen asks before capturing the whole screen, which can show any app, not only Chrome.
+func (e *Engine) AskScreen(ctx context.Context) bool {
+	msg := "Claude wants Dunhand to take a screenshot of your whole screen.\n\nIt can include every window that is visible now, not only Chrome."
+	c, _ := e.askOnce(ctx, "Dunhand — allow screen capture?", msg, "Always allow screen captures")
+	if c == AllowAlways {
+		e.allowScreen()
+	}
+	return c != Deny
+}
+
+// BroadFolder reports folders too broad for "Allow for this folder": /, the home folder and its parents,
+// and macOS top-level folders.
+func BroadFolder(dir string) bool {
+	d := ResolveDir(dir)
+	if d == "/" {
+		return true
+	}
+	if home, err := os.UserHomeDir(); err == nil {
+		h := ResolveDir(home)
+		if d == h || strings.HasPrefix(h, d+"/") {
+			return true
+		}
+	}
+	return strings.Count(d, "/") == 1 || d == "/private/tmp" || d == "/private/var" || d == "/private/etc"
+}
+
+func (e *Engine) askOnce(ctx context.Context, title, msg, always string) (Choice, error) {
+	msg = Printable(msg)
+	if len([]rune(msg)) > DialogMax {
+		return Deny, ErrTooLong
+	}
 	e.ask.Lock()
 	defer e.ask.Unlock()
 	if e.Stopped() || ctx.Err() != nil || e.Prompt == nil {
-		return Deny
+		return Deny, nil
 	}
-	return e.Prompt.Ask(ctx, title, Printable(clip(msg, 1500)), always)
+	c := e.Prompt.Ask(ctx, title, msg, always)
+	if c == AllowAlways && always == "" {
+		c = AllowOnce
+	}
+	if e.Stopped() || ctx.Err() != nil { // the kill switch went on while the dialog was open
+		return Deny, nil
+	}
+	return c, nil
 }
 
 // Printable drops control characters (except newlines and tabs) so a dialog shows what it says.

@@ -151,6 +151,9 @@ function dunhandLib() {
   // A secret field is a password or one-time-code field, judged from the DOM (a page can disguise one).
   const secret = (e) => !!e && (e.type === "password" || /one-time-code|password/.test(e.autocomplete || "") ||
     /(^|[^a-z0-9])(otp|2fa|totp|mfa|passcode|passwd|pin|one.?time|verification.?code|security.?code|auth.?code|cvv|cvc)([^a-z0-9]|$)/i.test([e.name, e.id, e.getAttribute && e.getAttribute("aria-label"), e.placeholder].join(" ")));
+  // Focus inside an embedded frame cannot be checked from here, so it is treated like a secret field.
+  const frame = (e) => !!e && /^(IFRAME|FRAME|OBJECT|EMBED)$/.test(e.tagName);
+  const guarded = (e) => secret(e) || frame(e);
   const deepActive = () => { let a = document.activeElement; while (a && a.shadowRoot && a.shadowRoot.activeElement) a = a.shadowRoot.activeElement; return a; };
   const disabled = (e) => e.disabled || e.getAttribute("aria-disabled") === "true" || !!(e.closest && e.closest("fieldset[disabled]"));
   const state = (e) => {
@@ -247,16 +250,16 @@ function dunhandLib() {
       const r = e.getBoundingClientRect();
       const x = r.left + r.width / 2, y = r.top + r.height / 2;
       const hit = deepPoint(x, y);
-      return { x, y, ref: ref(e), role: role(e), name: name(e), disabled: disabled(e), secret: secret(e),
+      return { x, y, ref: ref(e), role: role(e), name: name(e), disabled: disabled(e), secret: guarded(e),
         covered: !!hit && !within(hit, e) && !within(e, hit), native: e.tagName === "SELECT",
         checked: (e.getAttribute("aria-checked") || e.getAttribute("aria-pressed") || String(!!e.checked)) === "true" };
     },
     // probe: is the target (or, with no target, the focused element) a secret field?
     probe(a) {
-      if (a.ref || a.text || a.selector) { const e = resolve(a); return { found: !!e, secret: secret(e) }; }
-      return { found: true, secret: secret(deepActive()) };
+      if (a.ref || a.text || a.selector) { const e = resolve(a); return { found: !!e, secret: guarded(e) }; }
+      return { found: true, secret: guarded(deepActive()) };
     },
-    activeSecret() { return secret(deepActive()); },
+    activeSecret() { return guarded(deepActive()); },
     click(r) { const e = byRef(r); e.focus && e.focus(); e.click(); return "clicked " + name(e); },
     focus(r) { const e = byRef(r); e.focus && e.focus(); return within(deepActive(), e); },
     gone(a) { return !resolve(a); },
@@ -284,6 +287,25 @@ function dunhandLib() {
 const LIB = `(${dunhandLib.toString()})();`;
 const J = JSON.stringify;
 const lib = (t, call) => evalLib(t, LIB + "window.__dunhand." + call);
+
+// Same rule as Dunhand's Go side: lowercase host without a trailing dot or a leading "www.".
+const siteKey = (u) => {
+  try {
+    const x = new URL(u);
+    if (x.protocol !== "http:" && x.protocol !== "https:") return "";
+    return x.hostname.replace(/^\[|\]$/g, "").toLowerCase().replace(/\.$/, "").replace(/^www\./, "");
+  } catch (e) { return ""; }
+};
+// expectSite refuses to act when the tab is no longer on the site the user approved (the page navigated by
+// itself after the approval). It is checked when a message arrives and again right before input is sent.
+async function expectSite(t, m) {
+  if (!m || m.expect === undefined || m.expect === null || t === null || t === undefined) return;
+  const x = await chrome.tabs.get(t);
+  for (const u of [x.url, x.pendingUrl]) {
+    if (u && siteKey(u) !== m.expect)
+      throw new Error(`the page moved to ${siteKey(u) || "a non-web page"} after the action was approved for ${m.expect}; nothing was done`);
+  }
+}
 
 async function waitPoint(t, a, ms) {
   const end = Date.now() + (ms || a.timeout || 15000);
@@ -319,6 +341,7 @@ async function click(t, a) {
   await attach(t);
   const p = await stablePoint(t, a);
   if (p.disabled) throw new Error(`${p.ref} "${p.name}" is disabled`);
+  await expectSite(t, a);
   if (p.covered) await lib(t, `click(${J(p.ref)})`);
   else await mouse(t, p.x, p.y);
   return `${p.ref} ${p.role} "${p.name}"`;
@@ -332,7 +355,7 @@ const MAC_CMDS = { a: "selectAll", c: "copy", v: "paste", x: "cut", z: "undo" };
 async function press(t, combo, repeat = 1) {
   await attach(t);
   if (!SAFE_ON_SECRET.has(String(combo).toLowerCase()) && await lib(t, "activeSecret()"))
-    throw new Error("a password or one-time-code field has focus; Dunhand never types into those");
+    throw new Error("a password or one-time-code field (or an embedded frame Dunhand cannot check) has focus; Dunhand never types into those");
   const parts = String(combo).split("+"), k = parts.pop(), mods = modBits(parts.join("+"));
   const def = KEYS[k.toLowerCase()];
   let key, code, vk, text;
@@ -347,15 +370,17 @@ async function press(t, combo, repeat = 1) {
   }
 }
 
-const SECRET_MSG = "that is a password or one-time-code field; Dunhand never types into those";
+const SECRET_MSG = "that is a password or one-time-code field, or a field inside an embedded frame Dunhand cannot check; Dunhand never types into those";
 async function typeInto(t, m) {
   if (m.ref || m.selector || m.text) {
     const p = await waitPoint(t, m);
     if (p.secret) throw new Error(SECRET_MSG);
     if (p.disabled) throw new Error(`${p.ref} "${p.name}" is disabled`);
+    await expectSite(t, m);
     if (!(await lib(t, `focus(${J(p.ref)})`))) await mouse(t, p.x, p.y);
   } else await attach(t);
   if (await lib(t, "activeSecret()")) throw new Error(SECRET_MSG); // re-check what actually has focus
+  await expectSite(t, m);
   if (m.clear) { await press(t, "cmd+a"); await press(t, "Backspace"); }
   if (m.value) await cdp(t, "Input.insertText", { text: String(m.value) });
   if (m.submit) await press(t, "Enter");
@@ -365,15 +390,16 @@ async function typeInto(t, m) {
 async function selectOpt(t, m) {
   const want = String(m.option);
   const p = await waitPoint(t, m);
-  if (p.native) return await lib(t, `selectNative(${J(p.ref)}, ${J(want)})`);
+  if (p.native) { await expectSite(t, m); return await lib(t, `selectNative(${J(p.ref)}, ${J(want)})`); }
   if (p.disabled) throw new Error(`${p.ref} "${p.name}" is disabled`);
+  await expectSite(t, m);
   await mouse(t, p.x, p.y);
   const end = Date.now() + (m.timeout || 8000);
   let seen = null;
   await sleep(250);
   while (Date.now() < end) {
     const o = await lib(t, `option(${J(want)})`);
-    if (o && o.ref) { const r = await click(t, { ref: o.ref }); await sleep(150); return "selected " + r; }
+    if (o && o.ref) { const r = await click(t, { ref: o.ref, expect: m.expect }); await sleep(150); return "selected " + r; }
     if (o && o.none) seen = o.none;
     await sleep(300);
   }
@@ -481,7 +507,7 @@ async function handle(m, t) {
       if (p.checked === want) return `${p.ref} already ${want ? "checked" : "unchecked"}`;
       let q = null;
       for (let attempt = 0; attempt < 2; attempt++) {
-        await click(t, { ref: p.ref });
+        await click(t, { ref: p.ref, expect: m.expect });
         for (let i = 0; i < 8; i++) { await sleep(150); q = await lib(t, `point(${J({ ref: p.ref })})`); if (q && q.checked === want) break; }
         if (q && q.checked === want) break;
       }
@@ -501,7 +527,8 @@ async function handle(m, t) {
     }
     case "key": {
       need();
-      if (m.ref || m.text || m.selector) { const p = await waitPoint(t, m); await lib(t, `focus(${J(p.ref)})`); }
+      if (m.ref || m.text || m.selector) { const p = await waitPoint(t, m); await expectSite(t, m); await lib(t, `focus(${J(p.ref)})`); }
+      await expectSite(t, m);
       await press(t, m.key, m.repeat); return "pressed " + m.key;
     }
     case "text": return String(await lib(need(), `text(${J({ ref: m.ref, text: m.text, selector: m.selector })})`) || "").slice(0, m.max || 4000);
@@ -519,6 +546,7 @@ async function onMsg(m) {
   let t = null;
   try {
     t = await target(m);
+    await expectSite(t, m);
     const result = await handle(m, t);
     if (m.op === "open") t = await workTab();
     reply.ok = true; reply.result = result;
